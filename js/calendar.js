@@ -1,6 +1,6 @@
-// ==============================
-// Calendar Engine
-// ==============================
+
+/* Calendar Engine*/
+
 
 const calendar = document.getElementById("calendar");
 const monthYear = document.getElementById("monthYear");

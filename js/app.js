@@ -1,6 +1,6 @@
-// ==============================
-// Application Start
-// ==============================
+
+/* Application Start*/
+
 
 renderCalendar();
 

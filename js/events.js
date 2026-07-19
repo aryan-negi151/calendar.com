@@ -1,6 +1,5 @@
-// ==============================
-// Event Manager
-// ==============================
+/*Event Manager*/
+
 
 let editingEventId = null;
 

@@ -1,6 +1,6 @@
-// ==============================
-// Storage Manager
-// ==============================
+
+/* Storage Manager*/
+
 
 let events = JSON.parse(localStorage.getItem("calendarEvents")) || [];
 

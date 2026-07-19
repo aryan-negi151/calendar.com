@@ -1,6 +1,6 @@
-// ==============================
-// Popup Manager
-// ==============================
+
+/* Popup Manager*/
+
 
 const popup = document.getElementById("popup");
 const eventDate = document.getElementById("eventDate");
