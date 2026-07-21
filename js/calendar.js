@@ -76,13 +76,22 @@ function renderCalendar(){
 
 const todayEvents = events.filter(event => event.date === date);
 
-todayEvents.forEach(event=>{
+todayEvents.forEach(event => {
 
-    const badge=document.createElement("div");
+    const badge = document.createElement("div");
 
     badge.className = `event ${event.category.toLowerCase()}`;
 
-    badge.textContent=event.title;
+    badge.textContent = event.title;
+
+    // Open Event Details Modal
+    badge.addEventListener("click", (e) => {
+
+        e.stopPropagation();
+
+        showEventDetails(event);
+
+    });
 
     div.appendChild(badge);
 

@@ -2,6 +2,7 @@
 
 
 let editingEventId = null;
+let currentEvent = null;
 
 const saveEventBtn = document.getElementById("saveEvent");
 
@@ -75,30 +76,17 @@ function clearForm(){
     eventTime.value = "";
 
 }
-function editEvent(id){
 
-    const event = events.find(e => e.id === id);
 
-    if(!event) return;
+function deleteEvent(id) {
 
-    editingEventId = id;
+    console.log("Deleting:", id);
 
-    eventTitle.value = event.title;
-    eventDescription.value = event.description;
-    eventDate.value = event.date;
-    eventTime.value = event.time;
-    category.value = event.category;
-    priority.value = event.priority;
+    const index = events.findIndex(event => event.id === id);
 
-    openPopup(event.date);
+    if (index === -1) return;
 
-}
-
-function deleteEvent(id){
-
-    if(!confirm("Delete this event?")) return;
-
-    events = events.filter(e => e.id !== id);
+    events.splice(index, 1);
 
     saveEvents();
 
@@ -108,7 +96,11 @@ function deleteEvent(id){
 
     renderUpcomingEvents();
 
+    closeEventModal();
+
 }
+
+
 function renderUpcomingEvents(){
 
     const list = document.getElementById("event-list");
@@ -141,3 +133,59 @@ function renderUpcomingEvents(){
         });
 
 }
+
+
+function showEventDetails(event){
+
+    currentEvent = event;
+
+    document.getElementById("detailTitle").textContent = event.title;
+    document.getElementById("detailDate").textContent = event.date;
+    document.getElementById("detailTime").textContent = event.time || "Not Set";
+    document.getElementById("detailCategory").textContent = event.category;
+    document.getElementById("detailPriority").textContent = event.priority;
+    document.getElementById("detailDescription").textContent =
+        event.description || "No Description";
+
+    document.getElementById("eventModal").style.display = "flex";
+
+}
+
+function closeEventModal() {
+
+    currentEvent = null;
+
+    document.getElementById("eventModal").style.display = "none";
+
+}
+function editEvent(id){
+
+    const event = events.find(e => e.id === id);
+
+    if(!event) return;
+
+    editingEventId = id;
+
+    eventTitle.value = event.title;
+    eventDescription.value = event.description;
+    eventDate.value = event.date;
+    eventTime.value = event.time;
+    category.value = event.category;
+    priority.value = event.priority;
+
+    closeEventModal();
+
+    openPopup(event.date);
+
+}
+const deleteBtn = document.getElementById("deleteEventBtn");
+
+deleteBtn.addEventListener("click", () => {
+
+    if (!currentEvent) return;
+
+    if (!confirm(`Delete "${currentEvent.title}" ?`)) return;
+
+    deleteEvent(currentEvent.id);
+
+});
