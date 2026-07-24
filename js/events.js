@@ -1,118 +1,146 @@
-/*Event Manager*/
-
+/*EVENT MANAGER*/
 
 let editingEventId = null;
 let currentEvent = null;
 
 const saveEventBtn = document.getElementById("saveEvent");
 
-const eventTitle = document.getElementById("eventTitle");
-const eventDescription = document.getElementById("eventDescription");
-const eventTime = document.getElementById("eventTime");
-const category = document.getElementById("category");
-const priority = document.getElementById("priority");
+/*SAVE / UPDATE EVENT*/
 
 saveEventBtn.addEventListener("click", () => {
 
     if (eventTitle.value.trim() === "") {
-        alert("Please enter event title");
+        alert("Please enter an event title.");
         return;
     }
 
+    const eventData = {
+        id: editingEventId || Date.now(),
+        title: eventTitle.value,
+        description: eventDescription.value,
+        date: eventDate.value,
+        time: eventTime.value,
+        category: category.value,
+        priority: priority.value
+    };
+
     if (editingEventId) {
 
-        const event = events.find(e => e.id === editingEventId);
-
-        event.title = eventTitle.value;
-        event.description = eventDescription.value;
-        event.date = eventDate.value;
-        event.time = eventTime.value;
-        event.category = category.value;
-        event.priority = priority.value;
-
+        updateEvent(eventData);
         editingEventId = null;
 
     } else {
 
-        events.push({
-
-            id: Date.now(),
-
-            title: eventTitle.value,
-
-            description: eventDescription.value,
-
-            date: eventDate.value,
-
-            time: eventTime.value,
-
-            category: category.value,
-
-            priority: priority.value
-
-        });
+        addEvent(eventData);
 
     }
 
-    saveEvents();
-
     renderCalendar();
-
-    updateStatistics();
 
     renderUpcomingEvents();
 
-    clearForm();
+    updateStatistics();
+
+    updateChart();
 
     closePopup();
 
 });
 
- 
-function clearForm(){
+/*EVENT DETAILS*/
 
-    eventTitle.value = "";
-    eventDescription.value = "";
-    eventTime.value = "";
+function showEventDetails(event){
+
+    currentEvent = event;
+
+    document.getElementById("detailTitle").textContent = event.title;
+    document.getElementById("detailDate").textContent = event.date;
+    document.getElementById("detailTime").textContent =
+        event.time || "Not Set";
+    document.getElementById("detailCategory").textContent =
+        event.category;
+    document.getElementById("detailPriority").textContent =
+        event.priority;
+    document.getElementById("detailDescription").textContent =
+        event.description || "No Description";
+
+    document.getElementById("eventModal").style.display="flex";
 
 }
 
+/*CLOSE MODAL*/
 
-function deleteEvent(id) {
+function closeEventModal(){
 
-    console.log("Deleting:", id);
+    currentEvent=null;
 
-    const index = events.findIndex(event => event.id === id);
+    document.getElementById("eventModal").style.display="none";
 
-    if (index === -1) return;
+}
 
-    events.splice(index, 1);
+document.getElementById("closeModal")
+.addEventListener("click",closeEventModal);
 
-    saveEvents();
+/*DELETE EVENT*/
 
-    renderCalendar();
+document.getElementById("deleteEventBtn")
+.addEventListener("click",()=>{
 
-    updateStatistics();
+    if(!currentEvent) return;
 
-    renderUpcomingEvents();
+    if(!confirm("Delete this event?")) return;
+
+    removeEvent(currentEvent.id);
 
     closeEventModal();
 
-}
+    renderCalendar();
 
+    renderUpcomingEvents();
+
+    updateStatistics();
+
+    updateChart();
+
+});
+
+/*EDIT EVENT*/
+
+document.getElementById("editEventBtn")
+.addEventListener("click",()=>{
+
+    if(!currentEvent) return;
+
+    editingEventId=currentEvent.id;
+
+    eventTitle.value=currentEvent.title;
+    eventDescription.value=currentEvent.description;
+    eventDate.value=currentEvent.date;
+    eventTime.value=currentEvent.time;
+    category.value=currentEvent.category;
+    priority.value=currentEvent.priority;
+
+    closeEventModal();
+
+    openPopup(currentEvent.date);
+
+});
+
+/*UPCOMING EVENTS*/
 
 function renderUpcomingEvents(){
 
-    const list = document.getElementById("event-list");
+    const list=document.getElementById("event-list");
 
-    list.innerHTML = "";
+    list.innerHTML="";
 
-    events
+    getEvents()
         .sort((a,b)=>new Date(a.date)-new Date(b.date))
         .slice(0,5)
         .forEach(event=>{
 
-            list.innerHTML += `
+            list.innerHTML+=`
+
             <div class="event-card">
 
                 <span class="dot ${event.category.toLowerCase()}"></span>
@@ -128,64 +156,9 @@ function renderUpcomingEvents(){
                 </div>
 
             </div>
+
             `;
 
         });
 
 }
-
-
-function showEventDetails(event){
-
-    currentEvent = event;
-
-    document.getElementById("detailTitle").textContent = event.title;
-    document.getElementById("detailDate").textContent = event.date;
-    document.getElementById("detailTime").textContent = event.time || "Not Set";
-    document.getElementById("detailCategory").textContent = event.category;
-    document.getElementById("detailPriority").textContent = event.priority;
-    document.getElementById("detailDescription").textContent =
-        event.description || "No Description";
-
-    document.getElementById("eventModal").style.display = "flex";
-
-}
-
-function closeEventModal() {
-
-    currentEvent = null;
-
-    document.getElementById("eventModal").style.display = "none";
-
-}
-function editEvent(id){
-
-    const event = events.find(e => e.id === id);
-
-    if(!event) return;
-
-    editingEventId = id;
-
-    eventTitle.value = event.title;
-    eventDescription.value = event.description;
-    eventDate.value = event.date;
-    eventTime.value = event.time;
-    category.value = event.category;
-    priority.value = event.priority;
-
-    closeEventModal();
-
-    openPopup(event.date);
-
-}
-const deleteBtn = document.getElementById("deleteEventBtn");
-
-deleteBtn.addEventListener("click", () => {
-
-    if (!currentEvent) return;
-
-    if (!confirm(`Delete "${currentEvent.title}" ?`)) return;
-
-    deleteEvent(currentEvent.id);
-
-});

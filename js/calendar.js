@@ -1,118 +1,194 @@
-
-/* Calendar Engine*/
-
+/*CALENDAR ENGINE*/
 
 const calendar = document.getElementById("calendar");
 const monthYear = document.getElementById("monthYear");
 
+const prevBtn = document.getElementById("prev");
+const nextBtn = document.getElementById("next");
+const todayBtn = document.getElementById("todayBtn");
+
 let currentDate = new Date();
 
 const months = [
-"January","February","March","April",
-"May","June","July","August",
-"September","October","November","December"
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
 ];
 
-function renderCalendar(){
+/*RENDER CALENDAR*/
 
-    calendar.innerHTML="";
+function renderCalendar() {
 
-    const year=currentDate.getFullYear();
-    const month=currentDate.getMonth();
+    calendar.innerHTML = "";
 
-    monthYear.textContent=`${months[month]} ${year}`;
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
 
-    const firstDay=new Date(year,month,1).getDay();
+    monthYear.textContent = `${months[month]} ${year}`;
 
-    const lastDate=new Date(year,month+1,0).getDate();
+    const firstDay = new Date(year, month, 1).getDay();
+    const lastDate = new Date(year, month + 1, 0).getDate();
+    const prevLastDate = new Date(year, month, 0).getDate();
 
-    const prevLastDate=new Date(year,month,0).getDate();
+    /* Previous Month Days */
 
-    for(let i=firstDay;i>0;i--){
+    for (let i = firstDay; i > 0; i--) {
 
-        const div=document.createElement("div");
+        const day = document.createElement("div");
 
-        div.className="day inactive";
+        day.className = "day inactive";
 
-        div.innerHTML=`<span>${prevLastDate-i+1}</span>`;
+        day.innerHTML = `<span class="date">${prevLastDate - i + 1}</span>`;
 
-        calendar.appendChild(div);
+        calendar.appendChild(day);
 
     }
 
-    const today=new Date();
+    /* Current Month Days */
 
-    for(let d=1;d<=lastDate;d++){
+    const today = new Date();
 
-        const div=document.createElement("div");
+    for (let d = 1; d <= lastDate; d++) {
 
-        div.className="day";
+        const day = document.createElement("div");
 
-        const date=
-`${year}-${String(month+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+        day.className = "day";
 
-        div.dataset.date=date;
+        const fullDate =
+            `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
-        div.addEventListener("click", () => {
+        day.dataset.date = fullDate;
 
-    openPopup(date);
+        if (
+            d === today.getDate() &&
+            month === today.getMonth() &&
+            year === today.getFullYear()
+        ) {
 
-});
+            day.classList.add("today");
 
-        if(
-            d===today.getDate() &&
-            month===today.getMonth() &&
-            year===today.getFullYear()
-        ){
-            div.classList.add("today");
         }
 
-        div.innerHTML=`
-        <span class="date">${d}</span>
-        `;
-        div.innerHTML = `
-    <span class="date">${d}</span>
-`;
+        day.innerHTML = `<span class="date">${d}</span>`;
 
-const todayEvents = events.filter(event => event.date === date);
+        /* Render Events */
 
-todayEvents.forEach(event => {
+       const todayEvents = getEvents().filter(event => event.date === fullDate);
 
-    const badge = document.createElement("div");
+        todayEvents.forEach(event => {
 
-    badge.className = `event ${event.category.toLowerCase()}`;
+            const badge = document.createElement("div");
 
-    badge.textContent = event.title;
+            badge.className = `event ${event.category.toLowerCase()}`;
 
-    // Open Event Details Modal
-    badge.addEventListener("click", (e) => {
+            badge.textContent = event.title;
 
-        e.stopPropagation();
+            badge.addEventListener("click", (e) => {
 
-        showEventDetails(event);
+                e.stopPropagation();
 
-    });
+                showEventDetails(event);
 
-    div.appendChild(badge);
+            });
 
-});
+            day.appendChild(badge);
 
-        calendar.appendChild(div);
+        });
+        
+const holiday = holidays.find(h => h.date === fullDate);
+
+if (holiday) {
+
+    const holidayBadge = document.createElement("div");
+
+    holidayBadge.className = "holiday";
+
+    holidayBadge.textContent = "🎉 " + holiday.localName;
+
+    day.appendChild(holidayBadge);
+
+}
+        day.addEventListener("click", () => {
+
+            openPopup(fullDate);
+
+        });
+
+        calendar.appendChild(day);
 
     }
 
-    const remain=42-(firstDay+lastDate);
+    /* Next Month Days */
 
-    for(let i=1;i<=remain;i++){
+    const remain = 42 - (firstDay + lastDate);
 
-        const div=document.createElement("div");
+    for (let i = 1; i <= remain; i++) {
 
-        div.className="day inactive";
+        const day = document.createElement("div");
 
-        div.innerHTML=`<span>${i}</span>`;
+        day.className = "day inactive";
 
-        calendar.appendChild(div);
+        day.innerHTML = `<span class="date">${i}</span>`;
+
+        calendar.appendChild(day);
 
     }
 
 }
+
+/* NAVIGATION*/
+
+prevBtn.addEventListener("click", () => {
+
+    currentDate.setMonth(currentDate.getMonth() - 1);
+
+    renderCalendar();
+
+});
+
+nextBtn.addEventListener("click", () => {
+
+    currentDate.setMonth(currentDate.getMonth() + 1);
+
+    renderCalendar();
+
+});
+
+todayBtn.addEventListener("click", () => {
+
+    currentDate = new Date();
+
+    renderCalendar();
+
+});
+
+/*KEYBOARD NAVIGATION */
+
+document.addEventListener("keydown", (e) => {
+
+    if (e.key === "ArrowLeft") {
+
+        currentDate.setMonth(currentDate.getMonth() - 1);
+
+        renderCalendar();
+
+    }
+
+    if (e.key === "ArrowRight") {
+
+        currentDate.setMonth(currentDate.getMonth() + 1);
+
+        renderCalendar();
+
+    }
+
+});

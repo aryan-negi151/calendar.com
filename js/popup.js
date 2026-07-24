@@ -1,50 +1,84 @@
-
-/* Popup Manager*/
-
+/*POPUP MANAGER*/
 
 const popup = document.getElementById("popup");
+
+const eventTitle = document.getElementById("eventTitle");
+const eventDescription = document.getElementById("eventDescription");
 const eventDate = document.getElementById("eventDate");
+const eventTime = document.getElementById("eventTime");
+const category = document.getElementById("category");
+const priority = document.getElementById("priority");
+
 const cancelEvent = document.getElementById("cancelEvent");
 const newEventBtn = document.querySelector(".new-event-btn");
 
 let selectedDate = "";
 
-// Open Popup
-function openPopup(date) {
+/*OPEN POPUP*/
+
+function openPopup(date = "") {
 
     selectedDate = date;
 
-    eventDate.value = date;
+    clearForm();
+
+    if (date !== "") {
+        eventDate.value = date;
+    }
 
     popup.style.display = "flex";
-
 }
 
-// Close Popup
+/*CLOSE POPUP*/
+
 function closePopup() {
 
     popup.style.display = "none";
 
 }
 
-// New Event Button
+/*CLEAR FORM*/
+
+function clearForm() {
+
+    eventTitle.value = "";
+    eventDescription.value = "";
+    eventDate.value = "";
+    eventTime.value = "";
+    category.selectedIndex = 0;
+    priority.selectedIndex = 0;
+
+}
+
+/*BUTTON EVENTS*/
+
+cancelEvent.addEventListener("click", closePopup);
+
 newEventBtn.addEventListener("click", () => {
 
-    const today = new Date();
+    const today = new Date().toISOString().split("T")[0];
 
-    const date = today.toISOString().split("T")[0];
-
-    openPopup(date);
+    openPopup(today);
 
 });
 
-// Cancel Button
-cancelEvent.addEventListener("click", closePopup);
+/*CLOSE WHEN CLICK OUTSIDE*/
 
-// Click Outside Popup
 popup.addEventListener("click", (e) => {
 
     if (e.target === popup) {
+
+        closePopup();
+
+    }
+
+});
+
+/*ESC KEY CLOSE*/
+
+document.addEventListener("keydown", (e) => {
+
+    if (e.key === "Escape") {
 
         closePopup();
 

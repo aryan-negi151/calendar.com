@@ -1,35 +1,28 @@
+/*APP INITIALIZER*/
 
-/* Application Start*/
+document.addEventListener("DOMContentLoaded", () => {
 
-
-const prevBtn = document.getElementById("prev");
-const nextBtn = document.getElementById("next");
-const todayBtn = document.getElementById("todayBtn");
-
-prevBtn.addEventListener("click", () => {
-
-    currentDate.setMonth(currentDate.getMonth() - 1);
-
+    
     renderCalendar();
+
+    
+    renderUpcomingEvents();
+
+    
+    updateStatistics();
+    updateChart();
+    loadHolidays();
+
+
+    console.log("✅ Advanced Calendar V4 Loaded Successfully");
 
 });
 
-nextBtn.addEventListener("click", () => {
+/*WINDOW RESIZE*/
 
-    currentDate.setMonth(currentDate.getMonth() + 1);
+window.addEventListener("resize", () => {
 
-    renderCalendar();
-
-});
-
-todayBtn.addEventListener("click", () => {
-
-    currentDate = new Date();
-
-    renderCalendar();
+    console.log(`Window Size: ${window.innerWidth}px`);
 
 });
 
-renderCalendar();
-updateStatistics();
-renderUpcomingEvents();
